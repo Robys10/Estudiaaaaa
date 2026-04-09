@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKZ Biology Lab 🐺 | Full Edition</title>
+    <style>
+        :root {
+            --skz-red: #da291c;
+            --skz-black: #1a1a1a;
+            --skz-gray: #f4f4f4;
+            --correct: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--skz-black);
+            background-image: radial-gradient(circle, #333 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+        }
+
+        .quiz-card {
+            background: white;
+            color: var(--skz-black);
+            width: 90%;
+            max-width: 550px;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 15px 0 var(--skz-red);
+            border: 4px solid white;
+            text-align: center;
+        }
+
+        #welcome-screen, #quiz-screen { display: none; }
+        .active { display: block !important; }
+
+        .skz-logo {
+            font-weight: 900;
+            font-size: 22px;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+            color: var(--skz-red);
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .category-tag {
+            background: var(--skz-black);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        h2 { font-size: 1.2rem; margin-bottom: 20px; line-height: 1.4; min-height: 50px; }
+
+        .options-container { display: grid; gap: 10px; }
+
+        .btn-main {
+            background: var(--skz-black);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .btn-main:hover { background: var(--skz-red); }
+
+        .btn-option {
+            background: var(--skz-gray);
+            border: 2px solid #eee;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+            text-align: left;
+        }
+
+        .correct { background: var(--correct) !important; color: white !important; }
+        .incorrect { background: var(--skz-red) !important; color: white !important; }
+
+        #next-btn { margin-top: 20px; display: none; }
+        .footer-msg { margin-top: 20px; font-size: 9px; color: #aaa; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <div class="skz-logo">STRAY KIDS <span style="color:black">| BIOLOGY LAB</span></div>
+
+    <div id="welcome-screen" class="active">
+        <p>Stay, prepárate para el examen final.</p>
+        <input type="text" id="user-name" placeholder="Escribe tu nombre..." autocomplete="off">
+        <button class="btn-main" onclick="register()">ENTRAR AL LABORATORIO</button>
+    </div>
+
+    <div id="quiz-screen">
+        <div class="stats-bar">
+            <span id="q-count">Pregunta: 1/40</span>
+            <span id="score-val">Puntos: 0</span>
+        </div>
+        <div id="tag" class="category-tag"></div>
+        <h2 id="question"></h2>
+        <div id="options" class="options-container"></div>
+        <button id="next-btn" class="btn-main" onclick="nextQuestion()">SIGUIENTE →</button>
+    </div>
+
+    <div class="footer-msg">"STRAY KIDS EVERYWHERE ALL AROUND THE WORLD"</div>
+</div>
+
+<script>
+    const fullDb = [
+        // TEMA 1: EL SER VIVO
+        { t: "El Ser Vivo", q: "¿Característica que permite responder a estímulos del ambiente?", o: ["Irritabilidad", "Reproducción", "Metabolismo"], a: 0 },
+        { t: "El Ser Vivo", q: "Mantener el equilibrio interno se llama...", o: ["Homeostasis", "Evolución", "Crecimiento"], a: 0 },
+        { t: "El Ser Vivo", q: "Conjunto de reacciones químicas de síntesis (construcción):", o: ["Catabolismo", "Anabolismo", "Nutrición"], a: 1 },
+        { t: "El Ser Vivo", q: "Conjunto de reacciones de degradación (ruptura):", o: ["Catabolismo", "Anabolismo", "Respiración"], a: 0 },
+        { t: "El Ser Vivo", q: "¿Cuál es el nivel más simple con vida propia?", o: ["Atómico", "Celular", "Tejido"], a: 1 },
+        { t: "El Ser Vivo", q: "¿Qué nivel sigue al de 'Población'?", o: ["Comunidad", "Ecosistema", "Individuo"], a: 0 },
+        { t: "El Ser Vivo", q: "Aumento de tamaño y número de células:", o: ["Evolución", "Crecimiento", "Reproducción"], a: 1 },
+        { t: "El Ser Vivo", q: "Unidad genética de los seres vivos:", o: ["Proteína", "ADN", "Lípido"], a: 1 },
+        { t: "El Ser Vivo", q: "La reproducción que requiere dos gametos es:", o: ["Asexual", "Sexual", "Bipartición"], a: 1 },
+        { t: "El Ser Vivo", q: "Cambio de una población a través del tiempo:", o: ["Evolución", "Crecimiento", "Irritabilidad"], a: 0 },
+
+        // TEMA 2: BIOQUÍMICA
+        { t: "Bioquímica", q: "¿Qué elemento es la base de las moléculas orgánicas?", o: ["Oxígeno", "Carbono", "Nitrógeno"], a: 1 },
+        { t: "Bioquímica", q: "Elementos que forman el 96% de la materia viva:", o: ["CHON", "Fe, Cu, Zn", "Ca, Na, K"], a: 0 },
+        { t: "Bioquímica", q: "¿Qué propiedad del agua permite regular la temperatura?", o: ["Capilaridad", "Alto calor específico", "Tensión"], a: 1 },
+        { t: "Bioquímica", q: "El bioelemento presente en los huesos es:", o: ["Hierro", "Calcio", "Sodio"], a: 1 },
+        { t: "Bioquímica", q: "¿Qué bioelemento forma parte de la clorofila?", o: ["Magnesio", "Hierro", "Fósforo"], a: 0 },
+        { t: "Bioquímica", q: "El solvente universal en los seres vivos es:", o: ["Lípido", "Agua", "Alcohol"], a: 1 },
+        { t: "Bioquímica", q: "Déficit de este elemento causa anemia:", o: ["Yodo", "Flúor", "Hierro"], a: 2 },
+        { t: "Bioquímica", q: "El enlace que une una molécula de agua con otra es:", o: ["Covalente", "Puente de Hidrógeno", "Iónico"], a: 1 },
+        { t: "Bioquímica", q: "Sustancias que mantienen el pH constante:", o: ["Sales", "Tampones/Buffers", "Gases"], a: 1 },
+        { t: "Bioquímica", q: "El pH de una sustancia básica es...", o: ["Menor a 7", "Igual a 7", "Mayor a 7"], a: 2 },
+
+        // TEMA 3: GLÚCIDOS Y LÍPIDOS
+        { t: "Glúcidos y Lípidos", q: "¿Cuál es el principal combustible celular?", o: ["Glucosa", "Colesterol", "Almidón"], a: 0 },
+        { t: "Glúcidos y Lípidos", q: "Azúcar presente en el ARN:", o: ["Ribosa", "Desoxirribosa", "Fructosa"], a: 0 },
+        { t: "Glúcidos y Lípidos", q: "Glúcido que forma la pared celular vegetal:", o: ["Glucógeno", "Celulosa", "Quitina"], a: 1 },
+        { t: "Glúcidos y Lípidos", q: "Reserva energética en plantas:", o: ["Almidón", "Glucógeno", "Sacarosa"], a: 0 },
+        { t: "Glúcidos y Lípidos", q: "Unión de Glucosa + Fructosa:", o: ["Lactosa", "Maltosa", "Sacarosa"], a: 2 },
+        { t: "Glúcidos y Lípidos", q: "¿Cómo se llama el enlace entre glúcidos?", o: ["Éster", "Glucosídico", "Peptídico"], a: 1 },
+        { t: "Glúcidos y Lípidos", q: "Propiedad principal de los lípidos:", o: ["Solubles en agua", "Insolubles en agua", "Son dulces"], a: 1 },
+        { t: "Glúcidos y Lípidos", q: "Lípido que forma la membrana celular:", o: ["Triglicérido", "Fosfolípido", "Cera"], a: 1 },
+        { t: "Glúcidos y Lípidos", q: "Función de los lípidos bajo la piel:", o: ["Aislante térmico", "Transporte", "Defensa"], a: 0 },
+        { t: "Glúcidos y Lípidos", q: "Lípido precursor de hormonas sexuales:", o: ["Colesterol", "Vitamina C", "Glucosa"], a: 0 },
+        { t: "Glúcidos y Lípidos", q: "¿Qué glúcido forma el exoesqueleto de insectos?", o: ["Quitina", "Celulosa", "Almidón"], a: 0 },
+        { t: "Glúcidos y Lípidos", q: "Lípidos que protegen el conducto auditivo:", o: ["Grasas", "Ceras", "Esteroides"], a: 1 },
+        { t: "Glúcidos y Lípidos", q: "Azúcar de la leche:", o: ["Maltosa", "Galactosa", "Lactosa"], a: 2 },
+        { t: "Glúcidos y Lípidos", q: "Unidad básica de los lípidos (mayoría):", o: ["Ácidos grasos", "Aminoácidos", "Monosacáridos"], a: 0 },
+        { t: "Glúcidos y Lípidos", q: "Reserva de energía en animales:", o: ["Glucógeno", "Celulosa", "Sacarosa"], a: 0 }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let name = "";
+    let quizSet = [];
+
+    function register() {
+        const input = document.getElementById('user-name');
+        if (input.value.trim() === "") return alert("Stay, ¡falta tu nombre!");
+        name = input.value;
+        
+        // Mezclamos las preguntas para que no sean predecibles
+        quizSet = fullDb.sort(() => Math.random() - 0.5);
+        
+        document.getElementById('welcome-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const item = quizSet[current];
+        document.getElementById('tag').innerText = item.t;
+        document.getElementById('question').innerText = item.q;
+        document.getElementById('q-count').innerText = `Pregunta: ${current + 1}/${quizSet.length}`;
+        document.getElementById('next-btn').style.display = "none";
+        
+        const container = document.getElementById('options');
+        container.innerHTML = "";
+        
+        item.o.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.className = "btn-option";
+            btn.onclick = () => validate(i, item.a, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    function validate(idx, correct, btn) {
+        const all = document.querySelectorAll('.btn-option');
+        all.forEach(b => b.disabled = true);
+        if(idx === correct) {
+            btn.classList.add('correct');
+            score += 100;
+            document.getElementById('score-val').innerText = `Puntos: ${score}`;
+        } else {
+            btn.classList.add('incorrect');
+            all[correct].classList.add('correct');
+        }
+        document.getElementById('next-btn').style.display = "block";
+    }
+
+    function nextQuestion() {
+        current++;
+        if(current < quizSet.length) {
+            loadQuestion();
+        } else {
+            const rank = score > 3000 ? "SKZ-BIOLOGIST 👑" : "TALENTED STAY ✨";
+            document.querySelector('.quiz-card').innerHTML = `
+                <div class="skz-logo">¡MISIÓN CUMPLIDA!</div>
+                <h3>Stay: ${name.toUpperCase()}</h3>
+                <div style="font-size:32px; color:var(--skz-red); font-weight:bold; margin:20px 0">${score} Puntos</div>
+                <p>Tu rango es: <b>${rank}</b></p>
+                <button class="btn-main" onclick="location.reload()">REPETIR ENTRENAMIENTO</button>
+            `;
+        }
+    }
+</script>
+</body>
+</html>
